@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}Register{% endblock %}
+{% block content %}
+
+<div class="auth-page">
+  <div class="card auth-card" style="max-width:500px">
+    <div style="height:4px;background:linear-gradient(90deg,var(--purple),var(--green-bright),var(--blue-bright));
+      border-radius:4px;margin:-40px -36px 32px;"></div>
+
+    <div class="auth-logo">
+      <div class="logo-icon">🌱</div>
+      <h2>Create Account</h2>
+      <p style="color:var(--text-mute);font-size:0.88rem;margin-top:6px">
+        Join WeedDetect AI — free forever, no credit card needed
+      </p>
+    </div>
+
+    <form method="POST" action="{{ url_for('register') }}">
+      <div class="form-group">
+        <label>Username</label>
+        <div class="input-icon-wrap">
+          <span class="input-icon">👤</span>
+          <input type="text" name="username" class="form-control"
+            placeholder="Choose a username" required minlength="3" maxlength="30"
+            autocomplete="username"/>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Email Address</label>
+        <div class="input-icon-wrap">
+          <span class="input-icon">📧</span>
+          <input type="email" name="email" class="form-control"
+            placeholder="you@example.com" required autocomplete="email"/>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Password</label>
+        <div class="input-icon-wrap">
+          <span class="input-icon">🔒</span>
+          <input type="password" name="password" id="password" class="form-control"
+            placeholder="Min 6 characters" required minlength="6"
+            autocomplete="new-password"/>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Confirm Password</label>
+        <div class="input-icon-wrap">
+          <span class="input-icon">✅</span>
+          <input type="password" name="confirm" id="confirm" class="form-control"
+            placeholder="Repeat your password" required autocomplete="new-password"/>
+        </div>
+        <div id="pwdMatch" style="font-size:0.78rem;margin-top:6px;display:none"></div>
+      </div>
+
+      <!-- Password strength bar -->
+      <div style="margin-bottom:20px">
+        <div style="display:flex;justify-content:space-between;font-size:0.75rem;color:var(--text-mute);margin-bottom:4px">
+          <span>Password strength</span>
+          <span id="strengthLabel">—</span>
+        </div>
+        <div style="height:4px;background:rgba(255,255,255,0.06);border-radius:4px;overflow:hidden">
+          <div id="strengthBar" style="height:100%;width:0;border-radius:4px;transition:.3s"></div>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-full mt-8" id="submitBtn">
+        🚀 Create Account
+      </button>
+    </form>
+
+    <div class="auth-divider" style="margin:24px 0">already have an account?</div>
+    <a href="{{ url_for('login') }}" class="btn btn-secondary btn-full">
+      👋 Sign In Instead
+    </a>
+  </div>
+</div>
+
+{% endblock %}
+{% block scripts %}
+<script>
+const pwdInput   = document.getElementById("password");
+const confInput  = document.getElementById("confirm");
+const matchEl    = document.getElementById("pwdMatch");
+const barEl      = document.getElementById("strengthBar");
+const labelEl    = document.getElementById("strengthLabel");
+
+pwdInput.addEventListener("input", () => {
+  const v = pwdInput.value;
+  let score = 0;
+  if (v.length >= 6)  score++;
+  if (v.length >= 10) score++;
+  if (/[A-Z]/.test(v)) score++;
+  if (/[0-9]/.test(v)) score++;
+  if (/[^A-Za-z0-9]/.test(v)) score++;
+
+  const pct    = (score / 5) * 100;
+  const colors = ["#e53935","#ff6f00","#ffd600","#28a745","#00ff88"];
+  const labels = ["Very weak","Weak","Fair","Strong","Very strong"];
+  barEl.style.width      = pct + "%";
+  barEl.style.background = colors[score - 1] || "#555";
+  labelEl.textContent    = labels[score - 1] || "—";
+  labelEl.style.color    = colors[score - 1] || "var(--text-mute)";
+  checkMatch();
+});
+
+confInput.addEventListener("input", checkMatch);
+
+function checkMatch() {
+  if (!confInput.value) { matchEl.style.display="none"; return; }
+  const match = pwdInput.value === confInput.value;
+  matchEl.style.display = "block";
+  matchEl.textContent   = match ? "✓ Passwords match" : "✗ Passwords do not match";
+  matchEl.style.color   = match ? "var(--green-light)" : "var(--red-warn)";
+}
+</script>
+{% endblock %}

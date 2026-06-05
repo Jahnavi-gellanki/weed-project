@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+{% block title %}Contact{% endblock %}
+{% block content %}
+
+<div style="max-width:1100px;margin:0 auto;padding:40px 24px">
+
+  <div class="section-header" style="margin-bottom:40px">
+    <div class="section-badge">Get In Touch</div>
+    <h1 style="font-size:2rem;font-weight:900;margin:10px 0 12px">Contact Us</h1>
+    <p style="color:var(--text-mute)">Have questions about WeedDetect AI? We'd love to hear from you.</p>
+  </div>
+
+  <div class="contact-grid">
+    <!-- Info -->
+    <div>
+      <div class="card" style="padding:28px;margin-bottom:20px">
+        <h3 style="font-size:1rem;font-weight:700;margin-bottom:20px">📍 Contact Information</h3>
+
+        <div class="contact-info-item">
+          <div class="contact-icon icon-green">📧</div>
+          <div>
+            <div style="font-size:0.78rem;color:var(--text-mute);text-transform:uppercase;letter-spacing:.06em">Email</div>
+            <div style="font-weight:600;font-size:0.9rem">weeddetect@agrilab.ai</div>
+          </div>
+        </div>
+
+        <div class="contact-info-item">
+          <div class="contact-icon icon-blue">📱</div>
+          <div>
+            <div style="font-size:0.78rem;color:var(--text-mute);text-transform:uppercase;letter-spacing:.06em">Phone</div>
+            <div style="font-weight:600;font-size:0.9rem">+91 98765 43210</div>
+          </div>
+        </div>
+
+        <div class="contact-info-item">
+          <div class="contact-icon icon-orange">🏫</div>
+          <div>
+            <div style="font-size:0.78rem;color:var(--text-mute);text-transform:uppercase;letter-spacing:.06em">Institution</div>
+            <div style="font-weight:600;font-size:0.9rem">AgriTech Research Lab</div>
+          </div>
+        </div>
+
+        <div class="contact-info-item">
+          <div class="contact-icon icon-purple">🌐</div>
+          <div>
+            <div style="font-size:0.78rem;color:var(--text-mute);text-transform:uppercase;letter-spacing:.06em">GitHub</div>
+            <div style="font-weight:600;font-size:0.9rem">github.com/weeddetect-ai</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Model metrics quick card -->
+      <div class="card" style="background:linear-gradient(135deg,rgba(40,167,69,0.1),rgba(33,150,243,0.1));
+        border-color:rgba(40,167,69,0.3);padding:24px">
+        <h4 style="font-size:0.9rem;font-weight:700;margin-bottom:16px">🎯 Model Performance</h4>
+        {% for label, val, color in [
+          ("Precision","95.6%","#69f0ae"),
+          ("Recall","95.0%","#64b5f6"),
+          ("F1 Score","0.953","#ffd740"),
+        ] %}
+        <div style="display:flex;justify-content:space-between;align-items:center;
+          padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.06)">
+          <span style="font-size:0.85rem;color:var(--text-mute)">{{ label }}</span>
+          <span style="font-size:1.1rem;font-weight:900;color:{{ color }}">{{ val }}</span>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Form -->
+    <div class="card" style="padding:36px">
+      <h3 style="font-size:1.05rem;font-weight:700;margin-bottom:24px">✉️ Send a Message</h3>
+      <form method="POST" action="{{ url_for('contact') }}">
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px">
+          <div class="form-group" style="margin:0">
+            <label>Your Name</label>
+            <div class="input-icon-wrap">
+              <span class="input-icon">👤</span>
+              <input type="text" name="name" class="form-control" placeholder="Full name" required/>
+            </div>
+          </div>
+          <div class="form-group" style="margin:0">
+            <label>Email Address</label>
+            <div class="input-icon-wrap">
+              <span class="input-icon">📧</span>
+              <input type="email" name="email" class="form-control" placeholder="your@email.com" required/>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Subject</label>
+          <div class="input-icon-wrap">
+            <span class="input-icon">📝</span>
+            <input type="text" name="subject" class="form-control" placeholder="What is this about?"/>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Message</label>
+          <textarea name="message" class="form-control" rows="6"
+            placeholder="Tell us about your question, feedback, or collaboration idea…"
+            required style="resize:vertical;font-family:inherit"></textarea>
+        </div>
+
+        <!-- Topic chips -->
+        <div style="margin-bottom:20px">
+          <div style="font-size:0.78rem;text-transform:uppercase;letter-spacing:.06em;
+            color:var(--text-mute);margin-bottom:10px">Quick Topic</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap" id="topicChips">
+            {% for t in ["Technical Support","Research Collaboration","Feature Request","Bug Report","General Inquiry"] %}
+            <button type="button" class="btn btn-secondary btn-sm topic-chip" data-topic="{{ t }}">
+              {{ t }}
+            </button>
+            {% endfor %}
+          </div>
+          <input type="hidden" name="topic" id="topicInput"/>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-full">
+          🚀 Send Message
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- FAQ quick section -->
+  <div class="card mt-24">
+    <h3 style="font-size:1.05rem;font-weight:700;margin-bottom:20px">❓ Frequently Asked Questions</h3>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      {% for q, a in [
+        ("What dataset is used?","Kaggle Plant Seedlings Classification dataset with 12 species."),
+        ("How accurate is the model?","Field-tested precision: 95.6%, Recall: 95.0%, F1: 0.953"),
+        ("Can I use my own images?","Yes! Upload any JPG/PNG field photo from the dashboard."),
+        ("What is the color index?","Formula −19R+24G−2B≥862 segments plant from background efficiently."),
+      ] %}
+      <div style="padding:16px;background:rgba(255,255,255,0.02);
+        border:1px solid var(--border);border-radius:12px">
+        <div style="font-size:0.88rem;font-weight:700;margin-bottom:6px">{{ q }}</div>
+        <div style="font-size:0.82rem;color:var(--text-mute)">{{ a }}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+</div>
+
+{% endblock %}
+{% block scripts %}
+<script>
+document.querySelectorAll(".topic-chip").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".topic-chip").forEach(b => b.classList.remove("btn-primary"));
+    btn.classList.add("btn-primary");
+    document.getElementById("topicInput").value = btn.dataset.topic;
+  });
+});
+</script>
+{% endblock %}

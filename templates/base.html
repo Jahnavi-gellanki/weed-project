@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{% block title %}WeedDetect AI{% endblock %} | Smart Agricultural AI</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌿</text></svg>"/>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+</head>
+<body>
+  <!-- Animated background -->
+  <div class="bg-animated"></div>
+  <div class="particles" id="particles"></div>
+  <!-- Glow orbs -->
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+
+  <!-- Flash messages -->
+  <div class="flash-wrap">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for cat, msg in messages %}
+        <div class="flash flash-{{ cat }}">
+          <span>{{ msg }}</span>
+          <span class="flash-close" onclick="this.parentElement.remove()">✕</span>
+        </div>
+      {% endfor %}
+    {% endwith %}
+  </div>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <a class="navbar-brand" href="{{ url_for('landing') }}">
+      <span class="brand-icon">🌿</span>
+      WeedDetect <span style="color:var(--blue-light)">AI</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="{{ url_for('landing') }}">Home</a></li>
+      <li><a href="{{ url_for('about') }}">About</a></li>
+      <li><a href="{{ url_for('contact') }}">Contact</a></li>
+      {% if session.user_id %}
+        <li><a href="{{ url_for('dashboard') }}">Dashboard</a></li>
+        <li><a href="{{ url_for('history') }}">History</a></li>
+        <li><a href="{{ url_for('logout') }}" class="btn-nav-login">Logout</a></li>
+      {% else %}
+        <li><a href="{{ url_for('login') }}">Login</a></li>
+        <li><a href="{{ url_for('register') }}" class="btn-nav-login">Get Started</a></li>
+      {% endif %}
+    </ul>
+  </nav>
+
+  <!-- Page content -->
+  <div class="page-wrapper">
+    {% block content %}{% endblock %}
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div style="font-size:1.3rem;font-weight:900;background:linear-gradient(90deg,#5dd879,#64b5f6);-webkit-background-clip:text;-webkit-text-fill-color:transparent">
+          🌿 WeedDetect AI
+        </div>
+        <p>Advanced deep learning-powered weed and crop identification system using CenterNet architecture and color-index segmentation for precision agriculture.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Navigation</h4>
+        <a href="{{ url_for('landing') }}">Home</a>
+        <a href="{{ url_for('about') }}">About</a>
+        <a href="{{ url_for('contact') }}">Contact</a>
+      </div>
+      <div class="footer-col">
+        <h4>Tools</h4>
+        <a href="{{ url_for('dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('history') }}">History</a>
+        <a href="{{ url_for('register') }}">Register</a>
+      </div>
+      <div class="footer-col">
+        <h4>Model Info</h4>
+        <a href="#">YOLOv8 + CenterNet</a>
+        <a href="#">95.6% Precision</a>
+        <a href="#">12 Plant Classes</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      © 2024 WeedDetect AI · Built with YOLOv8, CenterNet &amp; Color-Index Segmentation
+    </div>
+  </footer>
+
+  <!-- Loading overlay -->
+  <div class="loading-overlay" id="loadingOverlay">
+    <div class="spinner"></div>
+    <p>🌿 Analyzing plant — please wait…</p>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

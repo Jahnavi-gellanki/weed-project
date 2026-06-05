@@ -1,0 +1,208 @@
+{% extends "base.html" %}
+{% block title %}About{% endblock %}
+{% block content %}
+
+<div style="max-width:1100px;margin:0 auto;padding:40px 24px">
+
+  <!-- Hero banner -->
+  <div class="card" style="text-align:center;padding:60px 32px;margin-bottom:40px;
+    background:linear-gradient(135deg,rgba(13,59,30,0.5),rgba(10,22,40,0.5));
+    border:1px solid rgba(40,167,69,0.3)">
+    <div class="section-badge">Research Project</div>
+    <h1 style="font-size:2.4rem;font-weight:900;margin:16px 0 20px">
+      Weed Identification Using<br/>
+      <span style="background:linear-gradient(90deg,var(--green-light),var(--blue-light));
+        -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">
+        Deep Learning &amp; Image Processing
+      </span>
+    </h1>
+    <p style="max-width:700px;margin:0 auto;color:var(--text-mute);line-height:1.8">
+      A precision agriculture system combining <strong style="color:var(--text-main)">CenterNet object detection</strong>,
+      <strong style="color:var(--text-main)">YOLOv8 classification</strong>, and
+      <strong style="color:var(--text-main)">genetic algorithm-tuned color-index segmentation</strong>
+      to identify weeds and crops in agricultural fields with 95.6% precision.
+    </p>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-bottom:40px">
+    <!-- Existing vs Proposed -->
+    <div class="card">
+      <h3 style="font-size:1rem;font-weight:700;margin-bottom:16px;color:var(--text-mute)">
+        ⚙️ Existing Methodology
+      </h3>
+      <div style="display:flex;align-items:center;gap:14px;padding:14px;
+        background:rgba(255,255,255,0.03);border-radius:12px">
+        <span style="font-size:2rem">🧠</span>
+        <div>
+          <h4 style="font-size:0.95rem">Convolutional Neural Network (CNN)</h4>
+          <p style="font-size:0.82rem;color:var(--text-mute);margin-top:4px">
+            Standard CNN classification without explicit object localization or
+            plant-region segmentation.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="border-color:rgba(40,167,69,0.4)">
+      <h3 style="font-size:1rem;font-weight:700;margin-bottom:16px;color:var(--green-light)">
+        🚀 Proposed Methodology
+      </h3>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        {% for item in ["CenterNet (Hourglass Backbone)","YOLOv8 Classification",
+                        "Color-Index Segmentation","Genetic Algorithm Tuning"] %}
+        <div style="display:flex;align-items:center;gap:10px;padding:10px 14px;
+          background:rgba(40,167,69,0.06);border-radius:10px;border:1px solid rgba(40,167,69,0.2)">
+          <span style="color:var(--green-bright);font-weight:700">✓</span>
+          <span style="font-size:0.88rem">{{ item }}</span>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Pipeline steps -->
+  <div class="card mb-24" style="padding:32px">
+    <h2 style="font-size:1.3rem;font-weight:800;margin-bottom:28px">
+      🔬 Full Detection Pipeline
+    </h2>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px">
+      <!-- Phase 1 -->
+      <div>
+        <div style="font-size:0.7rem;font-weight:900;color:var(--blue-light);
+          text-transform:uppercase;letter-spacing:.1em;margin-bottom:14px">
+          Phase 1 · Vegetable Detection
+        </div>
+        {% for step in [
+          ("📸","Image Acquisition","Drone/mobile field images captured"),
+          ("🔄","Image Augmentation","Flip, rotate, scale, HSV shifts"),
+          ("🏷️","Image Annotation","Bounding box labels per species"),
+          ("🎓","Training & Testing","80/20 split, 50 epochs YOLOv8"),
+        ] %}
+        <div style="display:flex;gap:12px;margin-bottom:14px">
+          <div style="font-size:1.3rem;flex-shrink:0">{{ step[0] }}</div>
+          <div>
+            <div style="font-size:0.87rem;font-weight:600">{{ step[1] }}</div>
+            <div style="font-size:0.78rem;color:var(--text-mute)">{{ step[2] }}</div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+
+      <!-- Phase 2 -->
+      <div>
+        <div style="font-size:0.7rem;font-weight:900;color:var(--orange-light);
+          text-transform:uppercase;letter-spacing:.1em;margin-bottom:14px">
+          Phase 2 · Weed Segmentation
+        </div>
+        {% for step in [
+          ("🌈","Color Index Segmentation","−19R+24G−2B ≥ 862"),
+          ("🧬","Genetic Algorithm","Chromosome-based optimizer"),
+          ("👥","Population Size","Evolution pool of candidates"),
+          ("🔀","Selection","Fitness-based parent selection"),
+          ("✂️","Crossover & Mutation","Offspring generation ops"),
+          ("📊","Evaluation","Segmentation quality check"),
+          ("🛑","Stopping Criterion","Convergence threshold met"),
+        ] %}
+        <div style="display:flex;gap:12px;margin-bottom:12px">
+          <div style="font-size:1.1rem;flex-shrink:0">{{ step[0] }}</div>
+          <div>
+            <div style="font-size:0.85rem;font-weight:600">{{ step[1] }}</div>
+            <div style="font-size:0.76rem;color:var(--text-mute)">{{ step[2] }}</div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+
+      <!-- CenterNet specs -->
+      <div>
+        <div style="font-size:0.7rem;font-weight:900;color:var(--purple);
+          text-transform:uppercase;letter-spacing:.1em;margin-bottom:14px">
+          CenterNet Architecture
+        </div>
+        {% for row in [
+          ("Backbone","Hourglass Network"),
+          ("Input Size","224 × 224 px"),
+          ("Output","Heatmap + WH + Offset"),
+          ("Max Layers","~104 layers (Hourglass-104)"),
+          ("Precision","95.6%"),
+          ("Recall","95.0%"),
+          ("F1 Score","0.953"),
+        ] %}
+        <div style="display:flex;justify-content:space-between;padding:8px 12px;
+          border-bottom:1px solid rgba(255,255,255,0.05);font-size:0.83rem">
+          <span style="color:var(--text-mute)">{{ row[0] }}</span>
+          <span style="font-weight:600">{{ row[1] }}</span>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Color index formula highlight -->
+  <div class="card mb-24" style="text-align:center;padding:40px;
+    background:linear-gradient(135deg,rgba(33,150,243,0.08),rgba(40,167,69,0.08));
+    border-color:rgba(33,150,243,0.25)">
+    <div style="font-size:0.75rem;text-transform:uppercase;letter-spacing:.12em;
+      color:var(--blue-light);margin-bottom:12px">Key Innovation</div>
+    <div style="font-size:1.6rem;font-weight:900;font-family:monospace;
+      background:linear-gradient(90deg,var(--green-light),var(--blue-light));
+      -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">
+      −19R + 24G − 2B ≥ 862
+    </div>
+    <p style="color:var(--text-mute);max-width:600px;margin:16px auto 0;font-size:0.88rem;line-height:1.7">
+      Our proposed color index outperforms the widely-used ExG index with significantly lower
+      computational cost while maintaining high segmentation quality on real-world agricultural images.
+    </p>
+  </div>
+
+  <!-- Plant classes -->
+  <div class="card" style="padding:32px">
+    <h3 style="font-size:1.1rem;font-weight:800;margin-bottom:20px">
+      🌾 Detectable Plant Classes (12 Species)
+    </h3>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px">
+      {% for plant, status in [
+          ("Black-grass","WEED"),("Charlock","WEED"),("Cleavers","WEED"),
+          ("Common Chickweed","WEED"),("Common wheat","CROP"),("Fat Hen","WEED"),
+          ("Loose Silky-bent","WEED"),("Maize","CROP"),("Scentless Mayweed","WEED"),
+          ("Shepherds Purse","WEED"),("Small-flowered Cranesbill","WEED"),("Sugar beet","CROP"),
+      ] %}
+      <div style="display:flex;align-items:center;justify-content:space-between;
+        padding:10px 14px;border-radius:10px;
+        background:{{ 'rgba(229,57,53,0.08)' if status=='WEED' else 'rgba(40,167,69,0.08)' }};
+        border:1px solid {{ 'rgba(229,57,53,0.25)' if status=='WEED' else 'rgba(40,167,69,0.25)' }}">
+        <span style="font-size:0.83rem;font-weight:600">{{ plant }}</span>
+        <span class="badge {{ 'badge-red' if status=='WEED' else 'badge-green' }}" style="font-size:0.68rem">
+          {{ status }}
+        </span>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Dataset card -->
+  <div class="card mt-24 mb-24" style="background:linear-gradient(135deg,rgba(40,167,69,0.06),rgba(33,150,243,0.06))">
+    <div style="display:flex;align-items:center;gap:20px;flex-wrap:wrap">
+      <div style="font-size:3rem">📦</div>
+      <div>
+        <h3 style="font-size:1.05rem;font-weight:800">Dataset: Plant Seedlings Classification</h3>
+        <p style="color:var(--text-mute);font-size:0.85rem;margin-top:4px">
+          Kaggle competition dataset · 12 species · Thousands of labelled seedling images
+        </p>
+        <a href="https://www.kaggle.com/competitions/plant-seedlings-classification"
+           target="_blank" rel="noopener" class="btn btn-secondary btn-sm" style="margin-top:12px">
+          🔗 View on Kaggle
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div style="text-align:center">
+    <a href="{{ url_for('register') }}" class="btn btn-primary" style="padding:14px 40px">
+      🌱 Try It Now
+    </a>
+  </div>
+
+</div>
+{% endblock %}

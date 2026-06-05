@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+{% block title %}Detection History{% endblock %}
+{% block content %}
+
+<div style="max-width:1200px;margin:0 auto;padding:28px">
+
+  <!-- Header -->
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:28px;flex-wrap:wrap;gap:16px">
+    <div>
+      <div class="section-badge">My Records</div>
+      <h1 style="font-size:1.8rem;font-weight:900;margin-top:6px">Detection History</h1>
+      <p style="color:var(--text-mute);font-size:0.88rem">All your plant detection results stored securely.</p>
+    </div>
+    <a href="{{ url_for('dashboard') }}" class="btn btn-primary">
+      🔬 New Detection
+    </a>
+  </div>
+
+  <!-- Summary chips -->
+  <div class="stats-grid mb-24" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr))">
+    <div class="stat-chip">
+      <div class="stat-val">{{ records.total }}</div>
+      <div class="stat-label">Total Scans</div>
+    </div>
+    <div class="stat-chip">
+      <div class="stat-val" style="color:#ff8a80">
+        {{ records.items | selectattr('weed_status','eq','WEED') | list | length }}
+      </div>
+      <div class="stat-label">Weeds Found</div>
+    </div>
+    <div class="stat-chip">
+      <div class="stat-val" style="color:#69f0ae">
+        {{ records.items | selectattr('weed_status','eq','CROP') | list | length }}
+      </div>
+      <div class="stat-label">Crops Found</div>
+    </div>
+    <div class="stat-chip">
+      <div class="stat-val">Page {{ records.page }}/{{ records.pages }}</div>
+      <div class="stat-label">Current Page</div>
+    </div>
+  </div>
+
+  {% if records.items %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Original</th>
+          <th>Result</th>
+          <th>Species</th>
+          <th>Status</th>
+          <th>Confidence</th>
+          <th>Color Index</th>
+          <th>Detected At</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for pred in records.items %}
+        <tr>
+          <td style="color:var(--text-mute);font-size:0.8rem">{{ pred.id }}</td>
+
+          <!-- Original thumbnail -->
+          <td>
+            {% if pred.orig_image %}
+              <img src="{{ url_for('static', filename='uploads/' + pred.orig_image) }}"
+                   class="thumb-small" alt="orig"
+                   onerror="this.outerHTML='<span style=font-size:1.4rem>🌿</span>'"/>
+            {% else %}
+              <span style="font-size:1.4rem">🌿</span>
+            {% endif %}
+          </td>
+
+          <!-- Annotated thumbnail -->
+          <td>
+            {% if pred.result_image %}
+              <img src="{{ url_for('static', filename='uploads/' + pred.result_image) }}"
+                   class="thumb-small" alt="result"
+                   style="border-color:{{ '#e5393520' if pred.weed_status=='WEED' else '#28a74520' }}"
+                   onerror="this.outerHTML='<span style=font-size:1.4rem>🎯</span>'"/>
+            {% else %}
+              <span style="font-size:1.4rem">🎯</span>
+            {% endif %}
+          </td>
+
+          <!-- Species -->
+          <td>
+            <div style="font-weight:600;font-size:0.9rem">{{ pred.plant_name or '—' }}</div>
+          </td>
+
+          <!-- Weed/Crop badge -->
+          <td>
+            {% if pred.weed_status == 'WEED' %}
+              <span class="badge badge-red">⚠️ WEED</span>
+            {% elif pred.weed_status == 'CROP' %}
+              <span class="badge badge-green">✅ CROP</span>
+            {% else %}
+              <span class="badge badge-gray">❓ —</span>
+            {% endif %}
+          </td>
+
+          <!-- Confidence -->
+          <td>
+            <div style="display:flex;align-items:center;gap:8px">
+              <div style="width:60px;height:5px;background:rgba(255,255,255,0.06);
+                border-radius:5px;overflow:hidden">
+                <div style="height:100%;width:{{ (pred.confidence or 0)*100 }}%;
+                  background:{{ '#28a745' if (pred.confidence or 0)>0.85 else '#ffd600' }};
+                  border-radius:5px"></div>
+              </div>
+              <span style="font-size:0.82rem;font-weight:700">
+                {{ "%.1f"|format((pred.confidence or 0)*100) }}%
+              </span>
+            </div>
+          </td>
+
+          <!-- Color Index -->
+          <td style="font-size:0.82rem;color:var(--text-mute)">
+            {{ pred.color_idx or '—' }}
+          </td>
+
+          <!-- Timestamp -->
+          <td style="font-size:0.82rem;color:var(--text-mute);white-space:nowrap">
+            {{ pred.timestamp.strftime('%d %b %Y') }}<br/>
+            <span style="font-size:0.75rem">{{ pred.timestamp.strftime('%H:%M') }}</span>
+          </td>
+
+          <!-- Actions -->
+          <td>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              {% if pred.result_image %}
+              <a href="{{ url_for('static', filename='uploads/' + pred.result_image) }}"
+                 download class="btn btn-secondary btn-sm" title="Download">⬇️</a>
+              {% endif %}
+              <form method="POST"
+                    action="{{ url_for('delete_prediction', pred_id=pred.id) }}"
+                    onsubmit="return confirm('Delete this detection record?')">
+                <button type="submit" class="btn btn-danger btn-sm" title="Delete">🗑️</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Pagination -->
+  {% if records.pages > 1 %}
+  <div class="pagination">
+    {% if records.has_prev %}
+      <a href="{{ url_for('history', page=records.prev_num) }}" class="page-link">← Prev</a>
+    {% endif %}
+    {% for p in records.iter_pages(left_edge=2, right_edge=2, left_current=2, right_current=2) %}
+      {% if p %}
+        <a href="{{ url_for('history', page=p) }}"
+           class="page-link {{ 'active' if p == records.page }}">{{ p }}</a>
+      {% else %}
+        <span class="page-link" style="opacity:0.4">…</span>
+      {% endif %}
+    {% endfor %}
+    {% if records.has_next %}
+      <a href="{{ url_for('history', page=records.next_num) }}" class="page-link">Next →</a>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  {% else %}
+  <!-- Empty state -->
+  <div class="card text-center" style="padding:60px 24px">
+    <div style="font-size:4rem;margin-bottom:20px">🌿</div>
+    <h2 style="font-size:1.4rem;margin-bottom:12px">No detections yet</h2>
+    <p style="color:var(--text-mute);margin-bottom:28px">
+      Upload your first field image to start detecting weeds and crops.
+    </p>
+    <a href="{{ url_for('dashboard') }}" class="btn btn-primary">
+      🔬 Start Detecting
+    </a>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}

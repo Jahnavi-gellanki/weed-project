@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+{% block content %}
+
+<!-- ── Hero ──────────────────────────────────────── -->
+<section class="hero">
+  <div>
+    <div class="hero-badge">
+      <span>🌱</span> AI-Powered Precision Agriculture
+    </div>
+    <h1>
+      Identify <span class="highlight">Weeds & Crops</span><br/>
+      In Seconds
+    </h1>
+    <p class="lead">
+      Upload a field photo and our deep learning model — powered by
+      <strong>YOLOv8 + CenterNet + Color-Index Segmentation</strong> —
+      instantly detects plant species and labels them with precision bounding boxes.
+    </p>
+    <div class="btn-group">
+      {% if session.user_id %}
+        <a href="{{ url_for('dashboard') }}" class="btn btn-primary">
+          🔬 Open Dashboard
+        </a>
+        <a href="{{ url_for('history') }}" class="btn btn-secondary">
+          📊 View History
+        </a>
+      {% else %}
+        <a href="{{ url_for('register') }}" class="btn btn-primary">
+          🚀 Get Started Free
+        </a>
+        <a href="{{ url_for('about') }}" class="btn btn-secondary">
+          🔍 Learn More
+        </a>
+      {% endif %}
+    </div>
+
+    <!-- Floating demo badge -->
+    <div style="margin-top:48px;display:inline-flex;align-items:center;gap:12px;
+      background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);
+      border-radius:60px;padding:10px 24px;font-size:0.85rem;color:var(--text-mute)">
+      <span style="width:8px;height:8px;border-radius:50%;background:#28a745;
+        box-shadow:0 0 10px #28a745;animation:pulse-glow 1.5s infinite"></span>
+      Model live · 95.6% precision · 12 plant classes
+    </div>
+  </div>
+</section>
+
+<!-- ── Stats Strip ────────────────────────────────── -->
+<section style="padding:0 24px 60px">
+  <div class="container">
+    <div class="stats-grid">
+      <div class="stat-chip">
+        <div class="stat-val" data-counter data-target="95.6" data-suffix="%" data-float="true">95.6%</div>
+        <div class="stat-label">Detection Precision</div>
+      </div>
+      <div class="stat-chip">
+        <div class="stat-val" data-counter data-target="95" data-suffix="%">95%</div>
+        <div class="stat-label">Recall Rate</div>
+      </div>
+      <div class="stat-chip">
+        <div class="stat-val" data-counter data-target="12">12</div>
+        <div class="stat-label">Plant Classes</div>
+      </div>
+      <div class="stat-chip">
+        <div class="stat-val" data-counter data-target="862">862</div>
+        <div class="stat-label">Color Index Threshold</div>
+      </div>
+      <div class="stat-chip">
+        <div class="stat-val" data-counter data-target="0.953" data-suffix="" data-float="true">0.953</div>
+        <div class="stat-label">F1 Score</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Features ───────────────────────────────────── -->
+<section style="padding:60px 24px">
+  <div class="container">
+    <div class="section-header text-center">
+      <div class="section-badge">Core Features</div>
+      <h2>Why Choose WeedDetect AI?</h2>
+      <p>Built on the methodology from our research paper using state-of-the-art computer vision.</p>
+    </div>
+    <div class="features-grid">
+      <div class="card feature-card">
+        <div class="feature-icon">🎯</div>
+        <h3>YOLOv8 + CenterNet</h3>
+        <p>Hourglass backbone with CenterNet heads for precise plant localization and classification in real-time.</p>
+      </div>
+      <div class="card feature-card">
+        <div class="feature-icon">🌈</div>
+        <h3>Color-Index Segmentation</h3>
+        <p>Novel index −19R+24G−2B ≥ 862 delivers high-quality segmentation at a fraction of computational cost.</p>
+      </div>
+      <div class="card feature-card">
+        <div class="feature-icon">🧬</div>
+        <h3>Genetic Algorithm Tuning</h3>
+        <p>Chromosome-based population search optimizes segmentation thresholds using selection, crossover, and mutation.</p>
+      </div>
+      <div class="card feature-card">
+        <div class="feature-icon">⚡</div>
+        <h3>Bounding Box Labels</h3>
+        <p>Every detected plant gets a labeled bounding box with species name, confidence %, and Weed/Crop status.</p>
+      </div>
+      <div class="card feature-card">
+        <div class="feature-icon">📈</div>
+        <h3>Detection History</h3>
+        <p>Persistent per-user detection history with image previews, metrics, and one-click record management.</p>
+      </div>
+      <div class="card feature-card">
+        <div class="feature-icon">🔒</div>
+        <h3>Secure & Private</h3>
+        <p>Each user's data is isolated. Passwords hashed with bcrypt. All uploads stored securely per session.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── How It Works ───────────────────────────────── -->
+<section style="padding:60px 24px;background:rgba(255,255,255,0.015);border-top:1px solid var(--border);border-bottom:1px solid var(--border)">
+  <div class="container">
+    <div class="section-header text-center">
+      <div class="section-badge">Methodology</div>
+      <h2>How The Detection Works</h2>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:24px;max-width:900px;margin:0 auto">
+      {% for step in [
+          ("01","📸","Image Acquisition","Upload field photo from drone, mobile, or camera"),
+          ("02","🔬","Augmentation","Flip, rotate, scale, color-jitter for robust training"),
+          ("03","🏷️","Annotation","Bounding box + species labels for YOLO format"),
+          ("04","🧠","YOLOv8 Training","CenterNet hourglass backbone trains on annotated data"),
+          ("05","🌿","Color Segmentation","−19R+24G−2B≥862 extracts plant regions"),
+          ("06","✅","Result","Species label + confidence + WEED/CROP status"),
+        ] %}
+      <div class="card" style="text-align:center;padding:24px 16px">
+        <div style="font-size:0.7rem;font-weight:900;color:var(--green-light);letter-spacing:0.1em;margin-bottom:8px">
+          STEP {{ step[0] }}
+        </div>
+        <div style="font-size:2rem;margin-bottom:10px">{{ step[2][0] if step[2][0].isalpha() else step[1] }}</div>
+        <div style="font-size:2rem;margin-bottom:10px">{{ step[1] }}</div>
+        <h4 style="font-size:0.92rem;margin-bottom:6px">{{ step[2] }}</h4>
+        <p style="font-size:0.8rem;color:var(--text-mute)">{{ step[3] }}</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ── CTA ────────────────────────────────────────── -->
+<section style="padding:80px 24px;text-align:center">
+  <div class="container">
+    <h2 style="font-size:2.4rem;font-weight:900;margin-bottom:16px">
+      Ready to detect weeds with <span style="color:var(--green-light)">AI precision</span>?
+    </h2>
+    <p style="color:var(--text-mute);margin-bottom:36px;font-size:1.05rem">
+      Free to use. No credit card required. Just upload and detect.
+    </p>
+    <a href="{{ url_for('register') }}" class="btn btn-primary" style="font-size:1.05rem;padding:16px 44px">
+      🌱 Start Detecting Now
+    </a>
+  </div>
+</section>
+
+{% endblock %}
